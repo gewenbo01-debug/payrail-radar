@@ -64,15 +64,28 @@ export function buildOpenApiSpec(baseUrl) {
       title: `${SERVICE_NAME} API`,
       version: SERVICE_VERSION,
       description: "Payment Rail Fee Calculator, On-Chain USDC Order Verifier, and x402 SaaS Pricing Audit API.",
+      "x-guidance":
+        "Use FREE GET /api/compare to benchmark net revenue across 7 global payment rails. Use PAID GET /api/pricing-audit ($0.005 Base USDC via x402) for a full checkout optimization audit, or POST /api/verify-tx to verify a $19+ USDC Pro license payment on-chain.",
+      contact: {
+        name: `GeWenbo (${ENS_NAME})`,
+        url: PAYMENT_PORTAL,
+      },
     },
     servers: [{ url: baseUrl }],
     paths: {
       "/api/health": {
-        get: { summary: "Health check", responses: { 200: { description: "OK" } } },
+        get: {
+          operationId: "healthCheck",
+          summary: "Health check",
+          security: [],
+          responses: { 200: { description: "OK" } },
+        },
       },
       "/api/compare": {
         get: {
+          operationId: "comparePaymentRails",
           summary: "Free payment rail fee comparison",
+          security: [],
           parameters: [
             { name: "ticketUsd", in: "query", schema: { type: "number", default: 19 } },
             { name: "monthlyOrders", in: "query", schema: { type: "integer", default: 100 } },
@@ -85,13 +98,11 @@ export function buildOpenApiSpec(baseUrl) {
       },
       "/api/pricing-audit": {
         get: {
+          operationId: "auditPricingStrategy",
           summary: "Paid x402 SaaS checkout & pricing strategy audit ($0.005 Base USDC)",
           "x-payment-info": {
-            protocols: ["x402"],
-            pricingMode: "fixed",
-            price: "0.005",
-            currency: "USDC",
-            network: "eip155:8453",
+            protocols: [{ x402: { network: "eip155:8453", asset: "USDC" } }],
+            price: { mode: "fixed", amount: "0.005", currency: "USD" },
           },
           parameters: [
             { name: "ticketUsd", in: "query", schema: { type: "number", default: 29 } },
@@ -106,11 +117,21 @@ export function buildOpenApiSpec(baseUrl) {
       },
       "/api/verify-tx": {
         post: {
+          operationId: "verifyOnChainUsdcOrder",
           summary: "Verify on-chain Base/Polygon/Ethereum USDC payment ($19+) and mint signed commercial license token",
+          security: [],
           responses: {
             200: { description: "Signed PAYRAIL-PRO license token" },
             402: { description: "No matching USDC transfer >= $19" },
           },
+        },
+      },
+      "/mcp": {
+        post: {
+          operationId: "mcpStreamableHttp",
+          summary: "Streamable HTTP MCP JSON-RPC 2.0 endpoint",
+          security: [],
+          responses: { 200: { description: "JSON-RPC 2.0 MCP response" } },
         },
       },
     },
