@@ -1,0 +1,25 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.gewenbo01-debug/payrail-radar",
+  "title": "PayRail Radar — SaaS Payment Rail Calculator & Checkout Auditor",
+  "description": "Compare Stripe, Paddle, Lemon Squeezy, Gumroad, PayPal & Base USDC fees, verify USDC receipts & audit margins.",
+  "version": "1.0.0",
+  "websiteUrl": "https://payrail-radar.vercel.app",
+  "repository": {
+    "url": "https://github.com/gewenbo01-debug/payrail-radar",
+    "source": "github"
+  },
+  "icons": [
+    {
+      "src": "https://payrail-radar.vercel.app/icon.svg",
+      "mimeType": "image/svg+xml",
+      "sizes": ["any"]
+    }
+  ],
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://payrail-radar.vercel.app/mcp"
+    }
+  ]
+}

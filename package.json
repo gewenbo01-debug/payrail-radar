@@ -1,0 +1,22 @@
+{
+  "name": "payrail-radar",
+  "version": "1.0.0",
+  "description": "Indie SaaS & AI Builder Payment Rail Fee Calculator, Programmatic SEO Comparator, On-Chain USDC License Verifier & x402/MCP Pricing Auditor.",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test/verify.mjs"
+  },
+  "keywords": [
+    "saas",
+    "payment-rails",
+    "stripe-alternative",
+    "mor",
+    "usdc",
+    "x402",
+    "mcp",
+    "indie-hacker"
+  ],
+  "license": "MIT"
+}
