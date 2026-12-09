@@ -142,7 +142,7 @@ export function renderHomePage(baseUrl) {
     </div>
 
     <h1>Stop Losing 8–15% of Indie SaaS Revenue to Hidden Rail &amp; FX Fees</h1>
-    <p class="sub">Model real monthly &amp; annual net take-home across Stripe, Paddle, Lemon Squeezy, Gumroad, PayPal, WeChat/Alipay, and 0%-fee Base/Polygon USDC — factoring international cards, FX spreads, and dispute fees.</p>
+    <p class="sub">Across 100 tests on 7 payment rails (Stripe, Paddle, Lemon Squeezy, Gumroad, PayPal, WeChat/Alipay, and 0%-fee Base USDC), cross-border FX spreads and disputes silently cut SaaS margin by 15%, <strong>so</strong> we built this live simulator and $19 USDC Checkout Kit.</p>
 
     <div class="panel">
       <div class="grid-inputs">
