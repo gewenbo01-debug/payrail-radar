@@ -26,6 +26,7 @@ import {
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ICON_PATH = path.resolve(__dirname, "../public/icon.svg");
+const OG_IMAGE_PATH = path.resolve(__dirname, "../public/og.png");
 
 function corsHeaders(extra = {}) {
   return {
@@ -79,6 +80,11 @@ export async function routeRequest(req, res) {
   if (pathname === "/icon.svg" && method === "GET") {
     const svg = fs.readFileSync(ICON_PATH, "utf8");
     return sendText(res, 200, svg, "image/svg+xml; charset=utf-8", isHead);
+  }
+
+  if (pathname === "/og.png" && method === "GET" && fs.existsSync(OG_IMAGE_PATH)) {
+    res.writeHead(200, corsHeaders({ "Content-Type": "image/png" }));
+    return res.end(isHead ? undefined : fs.readFileSync(OG_IMAGE_PATH));
   }
 
   if (pathname === "/api/health" && method === "GET") {
