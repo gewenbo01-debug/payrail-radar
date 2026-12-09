@@ -1,7 +1,7 @@
 export const SERVICE_NAME = "PayRail Radar";
 export const SERVICE_ID = "payrail-radar";
 export const SERVICE_VERSION = "1.0.0";
-export const DEFAULT_PUBLIC_ORIGIN = "https://payrail-radar.vercel.app";
+export const DEFAULT_PUBLIC_ORIGIN = "https://payrail.psyverse.fun";
 
 export const PAY_TO_ADDRESS = "0x240C74A953Fc04Fe8cD713c68b53e94d9b449F8C";
 export const ENS_NAME = "gewenbo.eth";

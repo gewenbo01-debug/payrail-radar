@@ -43,7 +43,7 @@ const SHARED_CSS = `
     color: var(--text);
     line-height: 1.55;
   }
-  .wrap { max-width: 1080px; margin: 0 auto; padding: 32px 20px 64px; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 52px 20px 64px; }
   .nav { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 24px; }
   .brand { font-weight: 800; font-size: 18px; color: var(--text); text-decoration: none; display: flex; align-items: center; gap: 10px; }
   .pill { font-size: 12px; padding: 4px 10px; border-radius: 999px; background: rgba(56,189,248,0.14); color: var(--accent); border: 1px solid rgba(56,189,248,0.3); }
@@ -125,8 +125,17 @@ export function renderHomePage(baseUrl) {
   <title>${SERVICE_NAME} — Indie SaaS Payment Rail & MoR Fee Calculator (Stripe vs Paddle vs USDC)</title>
   <meta name="description" content="Calculate real net take-home revenue across Stripe, Paddle, Lemon Squeezy, Gumroad, PayPal, WeChat/Alipay, and Base USDC. Includes on-chain USDC checkout kit and x402/MCP API." />
   <link rel="canonical" href="${esc(baseUrl)}/" />
+  <meta name="author" content="Gewenbo" />
+  <meta property="og:title" content="PayRail Radar — SaaS Payment Rail &amp; MoR Fee Calculator" />
+  <meta property="og:description" content="Calculate real net take-home revenue across Stripe, Paddle, Lemon Squeezy, Gumroad, PayPal, WeChat/Alipay, and Base USDC." />
+  <meta property="og:url" content="${esc(baseUrl)}/" />
+  <meta property="og:site_name" content="Psyverse" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="theme-color" content="#070b14" />
   <link rel="icon" type="image/svg+xml" href="/icon.svg" />
   <script type="application/ld+json">${JSON.stringify(jsonLd)}</script>
+  <script defer src="https://dashboard.psyverse.fun/tracker.js"></script>
   <style>${SHARED_CSS}</style>
 </head>
 <body>
@@ -336,8 +345,10 @@ export function renderComparisonPage(slug, baseUrl) {
   <title>${esc(page.title)} | ${SERVICE_NAME}</title>
   <meta name="description" content="${esc(page.description)}" />
   <link rel="canonical" href="${esc(baseUrl)}/compare/${esc(page.slug)}" />
+  <meta property="og:site_name" content="Psyverse" />
   <link rel="icon" type="image/svg+xml" href="/icon.svg" />
   <script type="application/ld+json">${JSON.stringify(faqJsonLd)}</script>
+  <script defer src="https://dashboard.psyverse.fun/tracker.js"></script>
   <style>${SHARED_CSS}</style>
 </head>
 <body>
