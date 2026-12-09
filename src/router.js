@@ -37,14 +37,14 @@ function corsHeaders(extra = {}) {
   };
 }
 
-function sendJson(res, statusCode, data, extraHeaders = {}) {
+function sendJson(res, statusCode, data, extraHeaders = {}, isHead = false) {
   res.writeHead(statusCode, corsHeaders({ "Content-Type": "application/json; charset=utf-8", ...extraHeaders }));
-  res.end(JSON.stringify(data, null, 2));
+  res.end(isHead ? undefined : JSON.stringify(data, null, 2));
 }
 
-function sendText(res, statusCode, text, contentType = "text/plain; charset=utf-8") {
+function sendText(res, statusCode, text, contentType = "text/plain; charset=utf-8", isHead = false) {
   res.writeHead(statusCode, corsHeaders({ "Content-Type": contentType }));
-  res.end(text);
+  res.end(isHead ? undefined : text);
 }
 
 async function readJsonBody(req) {
@@ -63,50 +63,53 @@ function getBaseUrl(req) {
 }
 
 export async function routeRequest(req, res) {
-  if (req.method === "OPTIONS") {
+  const rawMethod = String(req.method || "GET").toUpperCase();
+  if (rawMethod === "OPTIONS") {
     res.writeHead(204, corsHeaders());
     return res.end();
   }
+  const isHead = rawMethod === "HEAD";
+  const method = isHead ? "GET" : rawMethod;
 
   const baseUrl = getBaseUrl(req);
   const urlObj = new URL(req.url, baseUrl);
   const pathname = urlObj.pathname;
   const query = Object.fromEntries(urlObj.searchParams.entries());
 
-  if (pathname === "/icon.svg" && req.method === "GET") {
+  if (pathname === "/icon.svg" && method === "GET") {
     const svg = fs.readFileSync(ICON_PATH, "utf8");
-    return sendText(res, 200, svg, "image/svg+xml; charset=utf-8");
+    return sendText(res, 200, svg, "image/svg+xml; charset=utf-8", isHead);
   }
 
-  if (pathname === "/api/health" && req.method === "GET") {
-    return sendJson(res, 200, { ok: true, service: SERVICE_NAME, version: SERVICE_VERSION });
+  if (pathname === "/api/health" && method === "GET") {
+    return sendJson(res, 200, { ok: true, service: SERVICE_NAME, version: SERVICE_VERSION }, {}, isHead);
   }
 
   if (pathname === "/.well-known/x402.json" || pathname === "/.well-known/x402" || pathname === "/api/x402/catalog") {
-    return sendJson(res, 200, buildX402Catalog(baseUrl));
+    return sendJson(res, 200, buildX402Catalog(baseUrl), {}, isHead);
   }
 
   if (pathname === "/openapi.json") {
-    return sendJson(res, 200, buildOpenApiSpec(baseUrl));
+    return sendJson(res, 200, buildOpenApiSpec(baseUrl), {}, isHead);
   }
 
   if (pathname === "/llms.txt") {
-    return sendText(res, 200, buildLlmsTxt(baseUrl), "text/plain; charset=utf-8");
+    return sendText(res, 200, buildLlmsTxt(baseUrl), "text/plain; charset=utf-8", isHead);
   }
 
   if (pathname === "/robots.txt") {
-    return sendText(res, 200, buildRobotsTxt(baseUrl), "text/plain; charset=utf-8");
+    return sendText(res, 200, buildRobotsTxt(baseUrl), "text/plain; charset=utf-8", isHead);
   }
 
   if (pathname === "/sitemap.xml") {
-    return sendText(res, 200, buildSitemapXml(baseUrl), "application/xml; charset=utf-8");
+    return sendText(res, 200, buildSitemapXml(baseUrl), "application/xml; charset=utf-8", isHead);
   }
 
-  if (pathname === "/api/compare" && req.method === "GET") {
-    return sendJson(res, 200, compareAllRails(query));
+  if (pathname === "/api/compare" && method === "GET") {
+    return sendJson(res, 200, compareAllRails(query), {}, isHead);
   }
 
-  if (pathname === "/api/pricing-audit" && req.method === "GET") {
+  if (pathname === "/api/pricing-audit" && method === "GET") {
     const resourceUrl = `${baseUrl}${pathname}`;
     const paymentPayload = extractPaymentHeader(req.headers);
     const description = "Full SaaS & AI builder payment rail audit with hybrid margin simulation ($0.005 Base USDC).";
@@ -179,15 +182,15 @@ export async function routeRequest(req, res) {
     return sendJson(res, out.status, out.body);
   }
 
-  if (pathname.startsWith("/compare/") && req.method === "GET") {
+  if (pathname.startsWith("/compare/") && method === "GET") {
     const slug = pathname.replace("/compare/", "").replace(/\/+$/, "");
     const html = renderComparisonPage(slug, baseUrl);
-    if (!html) return sendText(res, 404, "Comparison page not found");
-    return sendText(res, 200, html, "text/html; charset=utf-8");
+    if (!html) return sendText(res, 404, "Comparison page not found", "text/plain; charset=utf-8", isHead);
+    return sendText(res, 200, html, "text/html; charset=utf-8", isHead);
   }
 
-  if (pathname === "/" && req.method === "GET") {
-    return sendText(res, 200, renderHomePage(baseUrl), "text/html; charset=utf-8");
+  if (pathname === "/" && method === "GET") {
+    return sendText(res, 200, renderHomePage(baseUrl), "text/html; charset=utf-8", isHead);
   }
 
   return sendJson(res, 404, { error: "not_found", path: pathname });
