@@ -3,7 +3,7 @@ import http from "node:http";
 import { auditPricingStrategy, compareAllRails } from "../src/rails.js";
 import { routeRequest } from "../src/router.js";
 import { extractUsdcTransferToRecipient, issueLicenseToken, verifyLicenseToken } from "../src/txVerifier.js";
-import { PAY_TO_ADDRESS } from "../src/config.js";
+import { EVM_PAYMENT_CHAINS, PAY_TO_ADDRESS } from "../src/config.js";
 
 async function runTests() {
   console.log("1) Unit test: Payment rail fee math & audit...");
@@ -38,6 +38,25 @@ async function runTests() {
   const parsed = extractUsdcTransferToRecipient(mockReceipt, "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913", PAY_TO_ADDRESS, 6);
   assert.equal(parsed.matched, true);
   assert.equal(parsed.amountUsdc, 19);
+
+  const arbUsdtReceipt = {
+    status: "0x1",
+    logs: [
+      {
+        address: EVM_PAYMENT_CHAINS.arbitrum.tokens.USDT.address,
+        topics: [
+          "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+          paddedFrom,
+          paddedTo,
+        ],
+        data: amountHex,
+      },
+    ],
+  };
+  const parsedArb = extractUsdcTransferToRecipient(arbUsdtReceipt, EVM_PAYMENT_CHAINS.arbitrum.tokens, PAY_TO_ADDRESS, 6);
+  assert.equal(parsedArb.matched, true);
+  assert.equal(parsedArb.symbol, "USDT");
+  assert.equal(parsedArb.amountUsdc, 19);
 
   const token = issueLicenseToken({
     payer: parsed.sender,

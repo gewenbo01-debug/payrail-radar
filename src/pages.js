@@ -5,6 +5,7 @@
 
 import {
   ENS_NAME,
+  HUB_URL,
   PAYMENT_PORTAL,
   PAYPAL_EMAIL,
   PAYPAL_ME,
@@ -214,8 +215,8 @@ export function renderHomePage(baseUrl) {
       </div>
       <div class="cards">
         <div class="card">
-          <strong>1. Base / Polygon / ETH USDC ($${PRICING.proKitUsd} USDC)</strong>
-          <p style="font-size:13px;color:var(--muted);margin:6px 0;">Send <code>${PRICING.proKitUsd} USDC</code> to <code>${ENS_NAME}</code>:</p>
+          <strong>1. 5-Chain USDC / USDT ($${PRICING.proKitUsd} USD)</strong>
+          <p style="font-size:13px;color:var(--muted);margin:6px 0;">Send <code>${PRICING.proKitUsd} USDC/USDT</code> (Base, Arbitrum, Polygon, Ethereum, Optimism) to <code>${ENS_NAME}</code>:</p>
           <div class="mono" style="background:var(--bg);padding:8px;border-radius:6px;border:1px solid var(--border);">${PAY_TO_ADDRESS}</div>
           <p style="font-size:12px;color:var(--muted);margin:8px 0 0;">Verify your transaction hash below for an instant signed <code>PAYRAIL-PRO</code> license token.</p>
         </div>
@@ -229,18 +230,23 @@ export function renderHomePage(baseUrl) {
           <p style="font-size:12px;color:var(--muted);margin:8px 0 0;">PayPal account: <code>${PAYPAL_EMAIL}</code></p>
         </div>
       </div>
+      <div style="margin-top:12px;padding:10px 12px;background:var(--bg);border:1px solid var(--border);border-radius:8px;font-size:13px;">
+        <strong>All-Kit Bundle ($${PRICING.bundleUsd} vs $600+):</strong> Unlock PayRail Pro + all 28 Security, GEO, LLM Router &amp; DeFi kits at <a href="${HUB_URL}" target="_blank" rel="noopener">Sovereign AI Hub</a>.
+      </div>
       <div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border);">
-        <strong style="font-size:14px;display:block;margin-bottom:8px;">Instant On-Chain USDC Receipt Verifier (<code>POST /api/verify-tx</code>)</strong>
+        <strong style="font-size:14px;display:block;margin-bottom:8px;">Instant On-Chain USDC/USDT Receipt Verifier (<code>POST /api/verify-tx</code>)</strong>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <select id="txChain" style="max-width:170px;">
-            <option value="base">Base Mainnet</option>
-            <option value="polygon">Polygon PoS</option>
-            <option value="ethereum">Ethereum Mainnet</option>
+          <select id="txChain" style="max-width:190px;">
+            <option value="base">Base (USDC)</option>
+            <option value="arbitrum">Arbitrum (USDC/USDT)</option>
+            <option value="polygon">Polygon (USDC/USDT)</option>
+            <option value="ethereum">Ethereum (USDC/USDT)</option>
+            <option value="optimism">Optimism (USDC/USDT)</option>
           </select>
-          <input id="txHash" type="text" placeholder="Paste 0x... USDC transfer txHash (min $${PRICING.proKitUsd} USDC)" style="flex:1;min-width:240px;" />
+          <input id="txHash" type="text" placeholder="Paste 0x... USDC/USDT transfer txHash (min $${PRICING.proKitUsd})" style="flex:1;min-width:240px;" />
           <button onclick="verifyTx()">Verify &amp; Mint License</button>
         </div>
-        <pre id="txResult" style="margin-top:10px;">Ready to verify real ERC-20 USDC transfers to ${PAY_TO_ADDRESS} on Base, Polygon, or Ethereum.</pre>
+        <pre id="txResult" style="margin-top:10px;">Ready to verify real ERC-20 USDC/USDT transfers to ${PAY_TO_ADDRESS} across Base, Arbitrum, Polygon, Ethereum, or Optimism.</pre>
       </div>
     </div>
 
@@ -258,6 +264,7 @@ export function renderHomePage(baseUrl) {
     <div class="footer">
       <div>Settlement: <code>${PAY_TO_ADDRESS}</code> (<code>${ENS_NAME}</code>)</div>
       <div>
+        <a href="${HUB_URL}" target="_blank" rel="noopener">All-Kit Bundle ($${PRICING.bundleUsd})</a> ·
         <a href="/.well-known/x402.json">x402 Catalog</a> ·
         <a href="/sitemap.xml">Sitemap</a> ·
         <a href="${PAYMENT_PORTAL}" target="_blank" rel="noopener">Official Payment Hub</a> ·

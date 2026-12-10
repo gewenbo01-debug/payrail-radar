@@ -4,7 +4,7 @@
  */
 
 import crypto from "node:crypto";
-import { EVM_USDC_CHAINS, LICENSE_SIGNING_SECRET, PAY_TO_ADDRESS, PRICING } from "./config.js";
+import { EVM_PAYMENT_CHAINS, LICENSE_SIGNING_SECRET, PAY_TO_ADDRESS, PRICING } from "./config.js";
 
 const TRANSFER_TOPIC = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef";
 
@@ -54,17 +54,30 @@ export function verifyLicenseToken(token) {
   }
 }
 
-export function extractUsdcTransferToRecipient(receipt, usdcContract, recipient, decimals = 6) {
+export function extractUsdcTransferToRecipient(receipt, tokenContracts, recipient, decimals = 6) {
   if (!receipt || receipt.status !== "0x1" || !Array.isArray(receipt.logs)) {
     return { matched: false, reason: "tx_not_confirmed_or_reverted" };
   }
-  const targetToken = usdcContract.toLowerCase();
+  const tokenMap = new Map();
+  if (typeof tokenContracts === "string") {
+    tokenMap.set(tokenContracts.toLowerCase(), { symbol: "USDC", decimals });
+  } else if (tokenContracts && typeof tokenContracts === "object") {
+    for (const [symbol, meta] of Object.entries(tokenContracts)) {
+      if (meta?.address) {
+        tokenMap.set(meta.address.toLowerCase(), { symbol, decimals: Number(meta.decimals || decimals) });
+      }
+    }
+  }
   const targetTo = "0x" + recipient.toLowerCase().replace(/^0x/, "").padStart(64, "0");
 
+  let totalUsd = 0;
   let totalRaw = 0n;
   let sender = null;
+  let matchedSymbol = "USDC";
   for (const log of receipt.logs) {
-    if (!log || String(log.address || "").toLowerCase() !== targetToken) continue;
+    if (!log) continue;
+    const meta = tokenMap.get(String(log.address || "").toLowerCase());
+    if (!meta) continue;
     const topics = log.topics || [];
     if (topics.length < 3) continue;
     if (String(topics[0]).toLowerCase() !== TRANSFER_TOPIC) continue;
@@ -73,16 +86,17 @@ export function extractUsdcTransferToRecipient(receipt, usdcContract, recipient,
     const val = BigInt(log.data || "0x0");
     if (val > 0n) {
       totalRaw += val;
+      totalUsd += Number(val) / 10 ** meta.decimals;
+      matchedSymbol = meta.symbol;
       sender = "0x" + String(topics[1]).slice(-40);
     }
   }
 
   if (totalRaw === 0n) {
-    return { matched: false, reason: "no_matching_usdc_transfer_to_payrail_wallet" };
+    return { matched: false, reason: "no_matching_stablecoin_transfer_to_payrail_wallet" };
   }
 
-  const amountUsdc = Number(totalRaw) / 10 ** decimals;
-  return { matched: true, sender, amountUsdc, rawAtomic: totalRaw.toString() };
+  return { matched: true, symbol: matchedSymbol, sender, amountUsdc: totalUsd, rawAtomic: totalRaw.toString() };
 }
 
 async function rpcGetReceipt(rpcUrl, txHash) {
@@ -103,9 +117,9 @@ async function rpcGetReceipt(rpcUrl, txHash) {
 
 export async function verifyOnChainUsdcOrder({ chain = "base", txHash, minUsdc = PRICING.proKitUsd }) {
   const chainKey = String(chain || "base").toLowerCase();
-  const cfg = EVM_USDC_CHAINS[chainKey];
+  const cfg = EVM_PAYMENT_CHAINS[chainKey];
   if (!cfg) {
-    return { ok: false, status: 400, reason: "unsupported_chain", supported: Object.keys(EVM_USDC_CHAINS) };
+    return { ok: false, status: 400, reason: "unsupported_chain", supported: Object.keys(EVM_PAYMENT_CHAINS) };
   }
   if (!isValidTxHash(txHash)) {
     return { ok: false, status: 400, reason: "invalid_tx_hash_format" };
@@ -116,7 +130,7 @@ export async function verifyOnChainUsdcOrder({ chain = "base", txHash, minUsdc =
     if (!receipt) {
       return { ok: false, status: 404, reason: "tx_not_found_on_chain", chain: cfg.name };
     }
-    const parsed = extractUsdcTransferToRecipient(receipt, cfg.usdc, PAY_TO_ADDRESS, cfg.decimals);
+    const parsed = extractUsdcTransferToRecipient(receipt, cfg.tokens || cfg.usdc, PAY_TO_ADDRESS, cfg.decimals);
     if (!parsed.matched) {
       return { ok: false, status: 402, reason: parsed.reason, chain: cfg.name };
     }
@@ -142,6 +156,7 @@ export async function verifyOnChainUsdcOrder({ chain = "base", txHash, minUsdc =
       ok: true,
       status: 200,
       chain: cfg.name,
+      symbol: parsed.symbol,
       txHash: txHash.trim(),
       explorerUrl: `${cfg.explorer}${txHash.trim()}`,
       payer: parsed.sender,
