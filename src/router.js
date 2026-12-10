@@ -115,7 +115,7 @@ export async function routeRequest(req, res) {
     return sendJson(res, 200, compareAllRails(query), {}, isHead);
   }
 
-  if (pathname === "/api/pricing-audit" && method === "GET") {
+  if (pathname === "/api/pricing-audit" && (method === "GET" || rawMethod === "POST")) {
     const resourceUrl = `${baseUrl}${pathname}`;
     const paymentPayload = extractPaymentHeader(req.headers);
     const description = "Full SaaS & AI builder payment rail audit with hybrid margin simulation ($0.005 Base USDC).";
@@ -125,8 +125,9 @@ export async function routeRequest(req, res) {
         resourceUrl,
         description,
       });
-      return sendJson(res, 402, body, { "PAYMENT-REQUIRED": encodeBase64Json(body) });
+      return sendJson(res, 402, body, { "PAYMENT-REQUIRED": encodeBase64Json(body) }, isHead);
     }
+    const bodyParams = rawMethod === "POST" ? await readJsonBody(req).catch(() => ({})) : {};
     const settled = await verifyAndSettleX402({
       paymentPayload,
       amountAtomic: PRICING.pricingAuditAtomic,
@@ -139,9 +140,9 @@ export async function routeRequest(req, res) {
         verificationFailedReason: settled.reason,
         verificationDetail: settled.detail || null,
       };
-      return sendJson(res, 402, body, { "PAYMENT-REQUIRED": encodeBase64Json(body) });
+      return sendJson(res, 402, body, { "PAYMENT-REQUIRED": encodeBase64Json(body) }, isHead);
     }
-    const audit = auditPricingStrategy(query);
+    const audit = auditPricingStrategy({ ...query, ...bodyParams });
     const receiptHeader = encodeBase64Json({ success: true, payer: settled.payer, settlement: settled.settlement });
     return sendJson(
       res,
