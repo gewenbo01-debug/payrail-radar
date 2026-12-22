@@ -339,6 +339,10 @@ export function renderComparisonPage(slug, baseUrl) {
     })),
   };
 
+  const pitfallsHtml = (page.pitfalls || [])
+    .map((pt) => `<li style="margin-bottom:6px;">${esc(pt)}</li>`)
+    .join("");
+
   const faqHtml = page.faqs
     .map(
       (f) => `<div class="card" style="margin-bottom:10px;">
@@ -347,6 +351,15 @@ export function renderComparisonPage(slug, baseUrl) {
       </div>`
     )
     .join("");
+
+  const appSchema = {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    name: page.title,
+    applicationCategory: "FinanceApplication",
+    operatingSystem: "Web",
+    url: `${baseUrl}/compare/${page.slug}`,
+  };
 
   return `<!DOCTYPE html>
 <html lang="en">
@@ -358,6 +371,7 @@ export function renderComparisonPage(slug, baseUrl) {
   <link rel="canonical" href="${esc(baseUrl)}/compare/${esc(page.slug)}" />
   <meta property="og:site_name" content="Psyverse" />
   <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+  <script type="application/ld+json">${JSON.stringify(appSchema)}</script>
   <script type="application/ld+json">${JSON.stringify(faqJsonLd)}</script>
   <script defer src="https://dashboard.psyverse.fun/tracker.js"></script>
   <style>${SHARED_CSS}</style>
@@ -373,13 +387,30 @@ export function renderComparisonPage(slug, baseUrl) {
     <p class="sub">${esc(page.description)}</p>
 
     <div class="panel">
-      <strong>Benchmark Scenario: $${page.defaultInput.ticketUsd} × ${page.defaultInput.monthlyOrders} orders/mo (${page.defaultInput.intlSharePct}% international, ${page.defaultInput.fxSharePct}% FX)</strong>
-      <p style="color:var(--green);font-weight:700;margin:8px 0 12px;">Winner: ${esc(winner.name)} saves $${diffAnnual.toLocaleString()}/year vs ${esc(winner.id === railA.id ? railB.name : railA.name)}.</p>
+      <strong>Interactive Scenario Calculator (${esc(railA.name)} vs ${esc(railB.name)})</strong>
+      <div class="grid-inputs" style="margin-top:12px;">
+        <div>
+          <label for="cmpTicket">Ticket Price ($ USD)</label>
+          <input id="cmpTicket" type="number" step="0.5" min="0.5" value="${page.defaultInput.ticketUsd}" />
+        </div>
+        <div>
+          <label for="cmpOrders">Monthly Orders</label>
+          <input id="cmpOrders" type="number" min="1" value="${page.defaultInput.monthlyOrders}" />
+        </div>
+        <div>
+          <label for="cmpIntl">International Buyers (%)</label>
+          <input id="cmpIntl" type="number" min="0" max="100" value="${page.defaultInput.intlSharePct}" />
+        </div>
+      </div>
+      <div style="margin-top:12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+        <p id="cmpWinner" style="color:var(--green);font-weight:700;margin:0;">Winner: ${esc(winner.name)} saves $${diffAnnual.toLocaleString()}/year vs ${esc(winner.id === railA.id ? railB.name : railA.name)}.</p>
+        <button type="button" onclick="recalcCompare()">Recalculate Pair</button>
+      </div>
       <table>
         <thead>
           <tr><th>Rail</th><th>Net / Mo</th><th>Net / Yr</th><th>Fees / Mo</th><th>Eff. Rate</th><th>Tax</th></tr>
         </thead>
-        <tbody>
+        <tbody id="cmpPairRows">
           ${[railA, railB]
             .map(
               (r) => `<tr class="${r.id === winner.id ? "best-row" : ""}">
@@ -394,6 +425,15 @@ export function renderComparisonPage(slug, baseUrl) {
             .join("")}
         </tbody>
       </table>
+    </div>
+
+    <div class="panel">
+      <h2 style="margin:0 0 10px;">3 Hidden Fee Traps in This Comparison</h2>
+      <ul style="margin:0 0 14px;padding-left:20px;color:var(--muted);font-size:14px;">${pitfallsHtml}</ul>
+      <div class="card">
+        <strong>Objective Choice Guide (When to Pick Each Rail)</strong>
+        <p style="margin:6px 0 0;color:var(--muted);font-size:14px;">${esc(page.honestTradeoff)}</p>
+      </div>
     </div>
 
     <div class="panel">
@@ -416,6 +456,29 @@ export function renderComparisonPage(slug, baseUrl) {
       <div><a href="/sitemap.xml">Sitemap</a> · <a href="/api/compare?ticketUsd=${page.defaultInput.ticketUsd}&monthlyOrders=${page.defaultInput.monthlyOrders}">JSON API</a></div>
     </div>
   </div>
+  <script>
+    async function recalcCompare() {
+      const qs = new URLSearchParams({
+        ticketUsd: document.getElementById("cmpTicket").value,
+        monthlyOrders: document.getElementById("cmpOrders").value,
+        intlSharePct: document.getElementById("cmpIntl").value,
+        fxSharePct: "${page.defaultInput.fxSharePct}",
+        disputeRatePct: "${page.defaultInput.disputeRatePct}"
+      });
+      const res = await fetch("/api/compare?" + qs.toString());
+      const data = await res.json();
+      const map = Object.fromEntries((data.rails || []).map((r) => [r.id, r]));
+      const a = map["${page.railA}"], b = map["${page.railB}"];
+      if (!a || !b) return;
+      const win = a.netAnnualUsd >= b.netAnnualUsd ? a : b;
+      const lose = win.id === a.id ? b : a;
+      const diff = Math.round(Math.abs(a.netAnnualUsd - b.netAnnualUsd) * 100) / 100;
+      document.getElementById("cmpWinner").textContent = "Winner: " + win.name + " saves $" + diff.toLocaleString() + "/year vs " + lose.name + ".";
+      document.getElementById("cmpPairRows").innerHTML = [a, b].map((r) =>
+        '<tr class="' + (r.id === win.id ? 'best-row' : '') + '"><td><strong>' + r.name + '</strong></td><td>$' + r.netMonthlyUsd.toLocaleString() + '</td><td>$' + r.netAnnualUsd.toLocaleString() + '</td><td>$' + r.monthlyFeesUsd.toLocaleString() + '</td><td>' + r.effectiveFeePct + '%</td><td>' + r.taxHandling + '</td></tr>'
+      ).join("");
+    }
+  </script>
 </body>
 </html>`;
 }
