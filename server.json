@@ -3,15 +3,15 @@
   "name": "io.github.gewenbo01-debug/payrail-radar",
   "title": "PayRail Radar — SaaS Payment Rail Calculator & Checkout Auditor",
   "description": "SaaS payment rail fee calculator, Base USDC receipt verifier & x402 pricing audit.",
-  "version": "1.0.0",
-  "websiteUrl": "https://payrail-radar.vercel.app",
+  "version": "1.0.1",
+  "websiteUrl": "https://payrail.psyverse.fun",
   "repository": {
     "url": "https://github.com/gewenbo01-debug/payrail-radar",
     "source": "github"
   },
   "icons": [
     {
-      "src": "https://payrail-radar.vercel.app/icon.svg",
+      "src": "https://payrail.psyverse.fun/icon.svg",
       "mimeType": "image/svg+xml",
       "sizes": ["any"]
     }
@@ -19,7 +19,7 @@
   "remotes": [
     {
       "type": "streamable-http",
-      "url": "https://payrail-radar.vercel.app/mcp"
+      "url": "https://payrail.psyverse.fun/mcp"
     }
   ]
 }
