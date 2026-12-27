@@ -1,5 +1,7 @@
 # PayRail Radar
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-gewenbo01-debug-payrail-radar-6a50168e/badge.svg)](https://www.tensorblock.co/mcp/servers/github-gewenbo01-debug-payrail-radar-6a50168e)
+
 Indie SaaS & AI Builder Payment Rail Fee Calculator, Programmatic SEO Comparator, On-Chain USDC License Verifier, and x402 / Remote MCP Pricing Auditor.
 
 - **Live Web App**: https://payrail-radar.vercel.app
